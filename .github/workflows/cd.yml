@@ -1,0 +1,46 @@
+# Needs repository variables AWS_REGION, and per GitHub environment (staging, production):
+# DEPLOY_ROLE_ARN, ECR_REPOSITORY_URL, FUNCTION_NAME, LAKE_BUCKET.
+# Add required reviewers to the "production" environment, otherwise there is no approval step.
+name: cd
+on:
+  push: {branches: [main]}
+permissions: {contents: read, id-token: write}
+concurrency: cd
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  staging:
+    needs: ci
+    if: vars.AWS_REGION != ''
+    runs-on: ubuntu-latest
+    environment: staging
+    outputs: {image: "${{ steps.push.outputs.image }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ vars.DEPLOY_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}"}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: aws s3 sync "s3://${{ vars.LAKE_BUCKET }}/models/champion/" model_bundle/ && test -f model_bundle/model.pt
+      - id: push
+        run: |
+          IMAGE="${{ vars.ECR_REPOSITORY_URL }}:${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          docker build --provenance=false --target lambda -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+      - run: scripts/deploy_lambda.sh "${{ vars.FUNCTION_NAME }}" "${{ steps.push.outputs.image }}"
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with: {role-to-assume: "${{ vars.DEPLOY_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}"}
+      - uses: aws-actions/amazon-ecr-login@v2
+      - name: Copy the exact staging image
+        run: |
+          IMAGE="${{ vars.ECR_REPOSITORY_URL }}:${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          docker pull "${{ needs.staging.outputs.image }}"
+          docker tag "${{ needs.staging.outputs.image }}" "$IMAGE"
+          docker push "$IMAGE"
+          scripts/deploy_lambda.sh "${{ vars.FUNCTION_NAME }}" "$IMAGE"

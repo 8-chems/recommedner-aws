@@ -1,0 +1,18 @@
+# Local learning setup only (SequentialExecutor, SQLite).
+# Run from the repo root: docker compose -f airflow/docker-compose.yaml up --build
+services:
+  airflow:
+    build: { context: .., dockerfile: airflow/Dockerfile }
+    command: standalone
+    user: "${AIRFLOW_UID:-50000}:0"
+    ports: [ "127.0.0.1:8080:8080" ]
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/recsys/airflow/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      PYTHONPATH: /opt/recsys/src
+      RECSYS_HOME: /opt/recsys
+      # Separate from the host's folders: the registry and MLflow store absolute paths.
+      RECSYS_ARTIFACTS: /opt/recsys/artifacts/airflow
+      RECSYS_DATA_ROOT: /opt/recsys/data/lake/airflow
+      LAKE_BUCKET: ${LAKE_BUCKET:-}
+    volumes: [ "..:/opt/recsys" ]

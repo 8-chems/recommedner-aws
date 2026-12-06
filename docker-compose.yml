@@ -1,0 +1,21 @@
+# Registry paths are stored as absolute paths, so when you registered the champion on the host,
+# point MODEL_BUNDLE at it (see README, "Docker").
+services:
+  api:
+    build: {context: ., target: api}
+    user: "${UID:-10001}"
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      RECSYS_ENV: ${RECSYS_ENV:-dev}
+      API_KEY: ${API_KEY:-}
+      PSEUDONYM_KEY: ${PSEUDONYM_KEY:-local-development-only}
+      MODEL_BUNDLE: /app/model_bundle
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./model_bundle:/app/model_bundle:ro
+  mlflow:
+    image: python:3.12-slim
+    command: sh -c "pip install -q 'mlflow>=2.18' && mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////work/artifacts/mlflow.db"
+    working_dir: /work
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [".:/work"]

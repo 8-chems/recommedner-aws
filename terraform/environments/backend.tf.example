@@ -1,0 +1,9 @@
+terraform {
+  backend "s3" {
+    bucket       = "YOUR-STATE-BUCKET" # create it first, with versioning and encryption
+    key          = "recsys/dev/terraform.tfstate"
+    region       = "eu-west-3"
+    encrypt      = true
+    use_lockfile = true # Terraform >= 1.10
+  }
+}

@@ -1,0 +1,12 @@
+id: exp-001
+enabled: false
+start: "2026-01-01T00:00:00+00:00"
+end: "2027-01-01T00:00:00+00:00"
+allocation: {control: 0.5, treatment: 0.5}
+excluded_users: []
+baseline_conversion: 0.05   # planning assumption
+mde_absolute: 0.01
+alpha: 0.05
+power: 0.8
+min_days: 14
+guardrails: {max_p95_latency_ms: 150, max_error_rate: 0.01, max_revenue_drop: 0.02, max_coverage_drop: 0.10}

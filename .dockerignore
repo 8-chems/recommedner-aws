@@ -1,0 +1,7 @@
+.venv
+artifacts
+data/lake
+.git
+.env
+**/__pycache__
+*.zip

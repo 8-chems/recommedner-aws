@@ -1,0 +1,7 @@
+seed: 42
+data: {source: synthetic, root: data/lake, positive_rating: 4.0, val_fraction: 0.1, test_fraction: 0.1}
+synthetic: {users: 600, items: 400, interactions: 30000}
+two_tower: {dim: 64, history: 20, batch_size: 512, epochs: 30, lr: 0.005, temperature: 0.1, patience: 5, weight_decay: 0.00001, clip: 1.0, id_dropout: 0.1}
+mf: {dim: 32, batch_size: 1024, epochs: 30, lr: 0.01, weight_decay: 0.0001, patience: 5, clip: 5.0}
+eval: {k: 10}
+serving: {candidates: 100, max_per_category: 4, popularity_penalty: 0.0}

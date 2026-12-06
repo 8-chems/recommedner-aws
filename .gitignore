@@ -1,0 +1,11 @@
+.venv/
+artifacts/
+data/lake/
+model_bundle/
+.env
+__pycache__/
+*.zip
+.terraform/
+*.tfstate*
+.coverage
+.build/

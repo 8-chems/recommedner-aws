@@ -1,0 +1,11 @@
+output "lake_bucket" { value = module.storage.bucket }
+output "ecr_repository_url" { value = module.ecr.url }
+output "athena_workgroup" { value = module.analytics.workgroup }
+output "glue_database" { value = module.analytics.database }
+output "event_stream" { value = try(module.streaming[0].stream_name, null) }
+output "feature_table" { value = try(module.streaming[0].table_name, null) }
+output "api_url" { value = try(module.api[0].url, null) }
+output "api_function" { value = try(module.api[0].function_name, null) }
+output "deploy_role_arn" { value = try(module.cicd[0].role_arn, null) }
+output "model_package_group" { value = try(module.mlops[0].group, null) }
+output "sagemaker_role_arn" { value = try(module.mlops[0].role_arn, null) }
