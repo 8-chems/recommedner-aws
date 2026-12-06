@@ -4,3 +4,6 @@ alert_email        = "chemseddineberbegue@gmail.com"   # CHANGE to your real e-m
 monthly_budget_usd = 5
 enable_streaming   = false
 api_image_uri = "855215820111.dkr.ecr.eu-north-1.amazonaws.com/recsys-dev-api:api-v1"
+github_repository        = "8-chems/recommedner-aws"
+github_environment       = "staging"
+github_oidc_provider_arn = "arn:aws:iam::855215820111:oidc-provider/token.actions.githubusercontent.com"
